@@ -3,9 +3,11 @@ name: Build And Test
 on:
   push: {}
 env:
-  ECR_AWS_ACCESS_KEY_ID: ${{ secrets.TRUSS_AWS_ACCESS_KEY_ID }}
-  ECR_AWS_SECRET_ACCESS_KEY: ${{ secrets.TRUSS_AWS_SECRET_ACCESS_KEY }}
   ECR_AWS_DEFAULT_REGION: us-east-2
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   build:
@@ -22,6 +24,16 @@ jobs:
           repository: get-bridge/actions
           token: ${{ secrets.GIT_HUB_TOKEN }}
           path: .github/actions
+      - name: Configure AWS credentials (OIDC)
+
+        uses: aws-actions/configure-aws-credentials@v4
+
+        with:
+
+          role-to-assume: arn:aws:iam::127178877223:role/github/github-truss
+
+          aws-region: us-east-2
+
       - name: ECR Auth
         uses: ./.github/actions/ecr-auth
       - name: Set up Go
