@@ -3,6 +3,7 @@ name: Build And Test
 on:
   push: {}
 env:
+  ECR_REGISTRY: 127178877223.dkr.ecr.us-east-2.amazonaws.com
   ECR_AWS_DEFAULT_REGION: us-east-2
 
 permissions:
@@ -18,24 +19,15 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0 # fetch everything for gorelease
-      - name: Checkout Bridge Actions
-        uses: actions/checkout@v3
-        with:
-          repository: get-bridge/actions
-          token: ${{ secrets.GIT_HUB_TOKEN }}
-          path: .github/actions
       - name: Configure AWS credentials (OIDC)
-
         uses: aws-actions/configure-aws-credentials@v4
-
         with:
-
           role-to-assume: arn:aws:iam::127178877223:role/github/github-truss
-
           aws-region: us-east-2
 
-      - name: ECR Auth
-        uses: ./.github/actions/ecr-auth
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
       - name: Set up Go
         uses: actions/setup-go@v3
         with:
